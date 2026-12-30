@@ -8,7 +8,7 @@ Currently on Twitch **follow** events, since I'm not Twitch Partner/Affiliate ye
 
 **Installs:**
 
-`pip install obsws-python twitchAPI python-dotenv requests`
+`pip install -r requirements.txt`
 
 **.env Variables:**
 - `OBS_PASSWORD`
