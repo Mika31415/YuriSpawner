@@ -1,4 +1,5 @@
 # ----- Modules -----
+import asyncio
 from twitchAPI.twitch import Twitch
 from twitchAPI.oauth import UserAuthenticator
 from twitchAPI.type import AuthScope
@@ -6,6 +7,9 @@ from twitchAPI.eventsub.websocket import EventSubWebsocket
 from twitchAPI.object.eventsub import ChannelFollowEvent
 from twitchAPI.helper import first
 import os
+from dotenv import load_dotenv
+
+load_dotenv()
 
 # -----------------------------------------------------------------------
 # ------------- Global Variables: Change it to your liking --------------
@@ -15,7 +19,7 @@ APP_SECRET = os.getenv("TWITCH_CLIENT_SECRET") # Your Hidden App Token
 TARGET_SCOPES = [AuthScope.MODERATOR_READ_FOLLOWERS] # Your Twitch Events
 USERNAME = "mika31415" # Your Twitch Username
 
-USE_MOCK = False  # If True, Mock Test Server | If False, real Twitch
+USE_MOCK = False
 # -----------------------------------------------------------------------
 
 # ----- Login for the Twitch API ----- 
@@ -57,11 +61,11 @@ async def start_eventsub(twitch, broadcaster_id, callback):
 # ----- Combine everything in 1 single Function -----
 async def main():
     twitch = await authenticate()
-    broadcaster_id = await get_broadcaster_id(twitch, USERNAME, on_follow)
-    eventsub = await start_eventsub(twitch, broadcaster_id)
+    broadcaster_id = await get_broadcaster_id(twitch, USERNAME)
+    eventsub = await start_eventsub(twitch, broadcaster_id, on_follow)
     
     try:
-        input("Press enter to stop...\n")
+        await asyncio.to_thread(input, "Press enter to stop...\n")
     except KeyboardInterrupt:
         pass
     finally:

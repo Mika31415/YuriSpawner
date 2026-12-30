@@ -1,1 +1,6 @@
+# ----- Secrets -----
 .env
+
+# ----- Images -----
+images/*.jpeg
+images/*.png

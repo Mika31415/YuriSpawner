@@ -34,18 +34,20 @@ def cleanup_loop():
         time.sleep(CLEANUP_INTERAL)
 
 # ----- Check If Event happens -----
-async def on_redemption(data):
-    print(f"{data.event.user_name} redeemed Yuri!!!")
+async def on_follow(data):
+    print(f"{data.event.user_name} followed; spawning Yuri images.")
     for _ in range(IMAGES_PER_REDEEM):
-        path = yuri.get_random_yuri_image(posts)
+        path = await asyncio.to_thread(yuri.get_random_yuri_image, posts)
         if path:
-            obs.spawn_yuri_image(obs_client, path)
+            await asyncio.to_thread(obs.spawn_yuri_image, obs_client, path)
 
 # ----- The COMPLETE Main Loop -----
 async def main():
     global obs_client, posts
 
     obs_client = obs.connect_to_obs()
+    if obs_client is None:
+        raise RuntimeError("Could not connect to OBS; check OBS WebSocket settings.")
     posts = yuri.search_images()
 
     threading.Thread(target=refresh_posts_loop, daemon=True).start()
@@ -53,10 +55,10 @@ async def main():
 
     tw = await twitch.authenticate()
     broadcaster_id = await twitch.get_broadcaster_id(tw, twitch.USERNAME)
-    eventsub = await twitch.start_eventsub(tw, broadcaster_id, on_redemption)
+    eventsub = await twitch.start_eventsub(tw, broadcaster_id, on_follow)
 
     try:
-        input("Press enter to stop...\n")
+        await asyncio.to_thread(input, "Press enter to stop...\n")
     except KeyboardInterrupt:
         pass
     finally:

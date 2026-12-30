@@ -3,6 +3,10 @@ import obsws_python as obs
 import random
 import time
 import os
+import threading
+from dotenv import load_dotenv
+
+load_dotenv()
 
 # ------------------------------------------------------------------
 # ----------- Global Variables: Change it to your liking -----------
@@ -17,6 +21,7 @@ PORT = 4455 # Your OBS Port (Base = 4455)
 
 # ----- Global Variables: Fix, dont change -----
 active_sources = {}  # {source_name: spawn_timestamp}
+_obs_lock = threading.RLock()
 
 if not PASSWORD:
     raise ValueError("OBS_PASSWORD missing in .env!")
@@ -33,6 +38,8 @@ def connect_to_obs():
 # ----- Create a new Image Source for the Yuri -----
 def create_image_source(client, image_path, source_name):
     try:
+        if client is None:
+            raise RuntimeError("OBS client is not connected")
         response = client.create_input(
             SCENE_NAME,
             source_name,
@@ -48,6 +55,8 @@ def create_image_source(client, image_path, source_name):
 # ----- Remove the Image Source again -----
 def remove_image_source(client, source_name):
     try:
+        if client is None:
+            raise RuntimeError("OBS client is not connected")
         client.remove_input(source_name)
         return True
     except Exception as e:
@@ -75,21 +84,23 @@ def randomize_position(client, item_id, canvas_width=1920, canvas_height=1080, t
 # ----- The COMPLETE Algorithm to spawn 1 single Yuri Image -----
 def spawn_yuri_image(client, image_path):
     source_name = f"yuri_{int(time.time() * 1000)}"
-    response = create_image_source(client, os.path.abspath(image_path), source_name)
-    if response is None:
-        return None
-    item_id = response.scene_item_id
-    randomize_position(client, item_id)
-    active_sources[source_name] = time.time()
-    return source_name
+    with _obs_lock:
+        response = create_image_source(client, os.path.abspath(image_path), source_name)
+        if response is None:
+            return None
+        item_id = response.scene_item_id
+        randomize_position(client, item_id)
+        active_sources[source_name] = time.time()
+        return source_name
 
 # ----- Delete Every Image Source which is older than IMAGE_LIFETIME -----
 def cleanup_old_sources(client):
-    now = time.time()
-    to_remove = [name for name, spawn_time in active_sources.items() if now - spawn_time > IMAGE_LIFETIME]
-    for name in to_remove:
-        if remove_image_source(client, name):
-            del active_sources[name]
+    with _obs_lock:
+        now = time.time()
+        to_remove = [name for name, spawn_time in active_sources.items() if now - spawn_time > IMAGE_LIFETIME]
+        for name in to_remove:
+            if remove_image_source(client, name):
+                del active_sources[name]
     
 # ----- Testing -----
 if __name__ == '__main__':

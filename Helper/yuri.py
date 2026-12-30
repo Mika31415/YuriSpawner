@@ -6,7 +6,7 @@ import os
 # ------------------------------------------------------------------
 # ----------- Global Variables: Change it to your liking -----------
 # ------------------------------------------------------------------
-TAGS = ["yuri"] # The Tags for every Image (yuri, yaoi, 2girls, etc)
+TAGS = ["yuri"] # The Tags for every Image (yuri, yaoi, 2girls, sleeping, etc)
 # ------------------------------------------------------------------
 
 # ----- Global Variables: Fix, dont change -----
@@ -21,7 +21,7 @@ def search_images(tags=TAGS, limit=1000):
             "s": "post",
             "q": "index",
             "json": 1,
-            "tags": "+".join(tags),
+            "tags": " ".join(tags),
             "limit": limit
         }
         response = requests.get(base_url, params=params, timeout=10)
@@ -57,7 +57,10 @@ def download_image(url, post_id, save_path="images/"):
         if response.status_code != 200:
             print(f"ERROR IN 'download_image': Status {response.status_code}")
             return None
-        file_ending = response.headers.get("content-type").split("/")[-1]
+        content_type = response.headers.get("content-type", "").split(";", 1)[0].strip().lower()
+        file_ending = content_type.rsplit("/", 1)[-1] if "/" in content_type else "img"
+        if not file_ending.isalnum():
+            file_ending = "img"
         file_path = f"{save_path}{post_id}.{file_ending}"
         with open(file_path, "wb") as f:
             f.write(response.content)
@@ -78,7 +81,7 @@ def get_random_yuri_image(posts):
 # ----- Testing -----
 if __name__ == '__main__':
     posts = search_images() # Should run about every 10 Minutes 
-    for i in range(10):
+    for i in range(20):
         print(f"---------- {i + 1} ----------")
         path = get_random_yuri_image(posts)
         print(path)
