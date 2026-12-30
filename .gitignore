@@ -1,6 +1,27 @@
-# ----- Secrets -----
+# Environment files and secrets
 .env
+.env.*
+!.env.example
 
-# ----- Images -----
-images/*.jpeg
-images/*.png
+# Python virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# Python generated files
+__pycache__/
+*.py[cod]
+
+# Downloaded images (the app stores fetched images here)
+images/**
+!images/.gitkeep
+
+# Tool caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Operating system files
+.DS_Store
+Thumbs.db
