@@ -19,7 +19,7 @@ APP_SECRET = os.getenv("TWITCH_CLIENT_SECRET") # Your Hidden App Token
 TARGET_SCOPES = [AuthScope.MODERATOR_READ_FOLLOWERS] # Your Twitch Events
 USERNAME = "mika31415" # Your Twitch Username
 
-USE_MOCK = False
+USE_MOCK = False # if True, run `twitch event websocket start-server` in your Terminal to start the server
 # -----------------------------------------------------------------------
 
 # ----- Login for the Twitch API ----- 
